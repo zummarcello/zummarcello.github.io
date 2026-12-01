@@ -7,34 +7,33 @@
 <title>Uma exceção assíncrona</title>
 <style>
 /* Material Expressive */
-@property --h { syntax: '<number>'; inherits: true; initial-value: 270; }
-@property --s { syntax: '<percentage>'; inherits: true; initial-value: 45%; }
+/* paleta dinâmica: gerada em JS a partir da capa (tonal palettes OKLCH, estilo Material You / Monet) */
+@property --primary { syntax: '<color>'; inherits: true; initial-value: #c6c6cb; }
+@property --on-primary { syntax: '<color>'; inherits: true; initial-value: #2f3033; }
+@property --primary-container { syntax: '<color>'; inherits: true; initial-value: #46474b; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #c6c6cb; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #2f3033; }
+@property --light { syntax: '<color>'; inherits: true; initial-value: #e3e3e8; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #ececf0; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #c4c5cb; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #1d1d20; }
+@property --surface-hi { syntax: '<color>'; inherits: true; initial-value: #2b2b2e; }
+@property --surface-top { syntax: '<color>'; inherits: true; initial-value: #46474b; }
+@property --amb { syntax: '<color>'; inherits: true; initial-value: #5e5e62; }
 :root {
-  --h: 270;
-  transition: --h 1s ease, --s 1s ease;
+  transition: --primary 1s ease, --on-primary 1s ease, --primary-container 1s ease, --accent 1s ease, --on-accent 1s ease, --light 1s ease, --text 1s ease, --muted 1s ease, --surface 1s ease, --surface-hi 1s ease, --surface-top 1s ease, --amb 1s ease;
   --bg: #000;
-  --surface: hsl(var(--h) calc(var(--s) * .3) 9%);
-  --surface-hi: hsl(var(--h) calc(var(--s) * .35) 20%);
-  --surface-top: hsl(var(--h) calc(var(--s) * .4) 30%);
-  --primary: hsl(var(--h) var(--s) 80%);
-  --on-primary: hsl(var(--h) var(--s) 15%);
-  --text: hsl(var(--h) calc(var(--s) * .2) 96%);
-  --muted: hsl(var(--h) calc(var(--s) * .25) 72%);
-  --glow: hsl(var(--h) 65% 42%);
   --font: "Google Sans", "Product Sans", system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --mini: 4.6rem;
   --edge: max(1rem, 2.4vmin);
-  --p: 0;
+  --big: 1; --small: 0;
   --bar: 3rem;
   --pad: max(1rem, env(safe-area-inset-top));
+  --tb: calc(var(--pad) + var(--bar) + .5rem);   /* altura da toolbar invisível */
   --padx: max(1.1rem, 4vw);
   --tbig: clamp(2.2rem, min(9vw, 8vh), 3.6rem);
-  --amb: hsl(var(--h) 25% 38%);
-  --accent: hsl(var(--h) calc(var(--s) + 10%) 75%);
-  --light: hsl(var(--h) calc(var(--s) * .6) 92%);
-  --s: 45%;
 }
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
@@ -51,12 +50,17 @@ button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); o
 /* polished form according to material expressive design */
 
 /* page config */
-.top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: calc(var(--pad) + var(--bar) + .8rem + (var(--tbig) * 2.2 + .6rem) * (1 - var(--p))); background: linear-gradient(var(--bg) calc(100% - 1rem), transparent); pointer-events: none; }
+.top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: var(--tb); background: linear-gradient(var(--bg) calc(100% - .7rem), transparent); pointer-events: none; }
 .top > * { pointer-events: auto; }
-.back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: hsl(var(--h) 14% 15%); transition: background .2s, transform .25s var(--spring); }
-.back:hover { background: hsl(var(--h) 14% 22%); } .back:active { transform: scale(.9); }
+.back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: var(--surface-hi); transition: background .2s, transform .25s var(--spring); z-index: 2; }
+.back:hover { background: var(--surface-top); } .back:active { transform: scale(.9); }
 .back svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
-.top h1 { position: absolute; margin: 0; right: var(--padx); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; color: var(--text); left: calc(var(--padx) + (var(--bar) + .9rem) * var(--p)); top: calc(var(--pad) + (var(--bar) + .6rem) * (1 - var(--p)) + .73rem * var(--p)); font-size: calc(var(--tbig) - (var(--tbig) - 1.4rem) * var(--p)); pointer-events: none; }
+
+/* título expandido (estilo Android 17): rola junto com o conteúdo, passa por baixo da toolbar invisível
+   e vai esvanecendo até sumir; não se move para o lado nem encolhe */
+.ttl-big { position: absolute; z-index: 7; margin: 0; left: var(--padx); right: var(--padx); top: calc(var(--pad) + var(--bar) + .6rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; font-size: var(--tbig); color: var(--text); opacity: var(--big); will-change: opacity; pointer-events: none; }
+/* título colapsado: já nasce pequeno, centralizado na vertical com o ícone, e só aparece (fade-in) depois que o grande sumiu */
+.ttl-small { position: absolute; z-index: 1; margin: 0; left: calc(var(--padx) + var(--bar) + .9rem); right: var(--padx); top: var(--pad); height: var(--bar); display: flex; align-items: center; font-weight: 400; font-size: 1.25rem; line-height: 1.1; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: var(--small); pointer-events: none; }
 
 .story {
   min-height: calc(100dvh - 8rem - var(--mini));
@@ -94,7 +98,7 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
   width: min(calc(100vw - var(--edge) * 2), 26rem); height: var(--mini);
   border-radius: 999px;
-  background: hsl(var(--h) 14% 11% / .94); backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px);
   display: flex; align-items: center; gap: .9rem;
   padding: .5rem .6rem .5rem .55rem; cursor: pointer;
   box-shadow: 0 14px 40px rgb(0 0 0 / .55);
@@ -111,7 +115,7 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
 .meta { flex: 1; min-width: 0; display: grid; gap: .1rem; }
 .meta b { font-weight: 400; font-size: 1.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta span { color: var(--muted); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini .cookie { background: var(--accent); color: var(--on-primary); }
+.mini .cookie { background: var(--accent); color: var(--on-accent); }
 .mini .cookie svg { width: 44%; height: 44%; }
 .mini .ic-play { display: none; }
 body:not(.playing) .mini .ic-pause { display: none; }
@@ -154,12 +158,12 @@ svg.i { width: 46%; height: 46%; fill: currentColor; }
 
 .cover {
   position: relative; min-height: 0;
-  background: hsl(var(--h) 40% 22%) center / cover no-repeat;
+  background: var(--primary-container) center / cover no-repeat;
   -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
 }
 .cover.empty::after { content: attr(data-initial); position: absolute; inset: 0; display: grid; place-items: center; font-size: 30vmin; color: var(--primary); opacity: .35; }
 .hq { position: absolute; top: max(1.2rem, env(safe-area-inset-top)); right: 1.2rem; padding: .25rem .6rem; border-radius: .6rem; background: #fff; color: #000; font-size: 1rem; font-weight: 700; letter-spacing: .05em; }
-.close { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: 1.1rem; width: 3rem; height: 3rem; background: hsl(var(--h) 20% 12% / .6); backdrop-filter: blur(10px); clip-path: var(--cookie); display: grid; place-items: center; }
+.close { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: 1.1rem; width: 3rem; height: 3rem; background: color-mix(in srgb, var(--surface) 60%, transparent); backdrop-filter: blur(10px); clip-path: var(--cookie); display: grid; place-items: center; }
 
 .panel { padding: 0 max(1.4rem, 5vw) max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: clamp(.6rem, 1.6vh, 1.1rem); max-width: 40rem; width: 100%; justify-self: center; text-align: center; }
 .panel h2 { margin: 0; font-weight: 400; font-size: clamp(1.6rem, min(7vw, 5.4vh), 3rem); letter-spacing: -.025em; line-height: 1.05; }
@@ -175,7 +179,7 @@ canvas { display: block; width: 100%; height: 2.6rem; cursor: pointer; touch-act
 .actions { display: flex; justify-content: space-around; align-items: center; }
 .act { width: 3.2rem; height: 2.5rem; border-radius: 1.1rem; display: grid; place-items: center; transition: background .25s, width .4s var(--spring); }
 .act svg { width: 1.45rem; height: 1.45rem; fill: currentColor; }
-.act:hover { background: hsl(var(--h) 20% 100% / .1); }
+.act:hover { background: rgb(255 255 255 / .1); }
 .act[aria-pressed="true"] { background: var(--surface-top); width: 4.6rem; }
 .act.like[aria-pressed="true"] { animation: pop .5s var(--spring); }
 @keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
@@ -206,8 +210,9 @@ button:disabled { opacity: .4; cursor: default; }
 
 <header class="top">
   <button class="back" id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-  <h1>Uma exceção assíncrona</h1>
+  <div class="ttl-small" aria-hidden="true">Uma exceção assíncrona</div>
 </header>
+<h1 class="ttl-big" id="ttl-big">Uma exceção assíncrona</h1>
 
 <main class="story">
   <h1 class="hero"><span class="accent">Olá, visitante!</span> Como você está hoje?</h1>
@@ -272,25 +277,96 @@ button:disabled { opacity: .4; cursor: default; }
       .catch(() => console.warn('Não foi possível carregar a fonte:', C.font.url));
   }
 
-  const hueOf = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (!d) return null; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round((h * 60 + 360) % 360); };
+  /* ================= paleta de cores interna (igual ao Android / Monet) =================
+     1) pega as cores dominantes da capa  2) escolhe a cor-fonte (pontuação tipo Material Color Utilities)
+     3) gera paletas tonais (primária, secundária, terciária, neutra, neutra-variante) em OKLCH
+     4) mapeia papéis (--primary, --surface, --text...) e a página inteira usa só esses papéis */
+  const RAD = Math.PI / 180;
+  const toLin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const fromLin = v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055;
+  function rgb2lch(r, g, b) {
+    r = toLin(r / 255); g = toLin(g / 255); b = toLin(b / 255);
+    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b),
+          m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b),
+          s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+    const L = .2104542553 * l + .793617785 * m - .0040720468 * s,
+          A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s,
+          B = .0259040371 * l + .7827717662 * m - .808675766 * s;
+    return [L, Math.hypot(A, B), (Math.atan2(B, A) / RAD + 360) % 360];
+  }
+  function lch2lin(L, C, h) {
+    const a = C * Math.cos(h * RAD), b = C * Math.sin(h * RAD);
+    const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+  }
+  const inGamut = v => v.every(x => x >= -.0005 && x <= 1.0005);
+  /* tom 0-100 (luminância CIE L*, como no HCT do Material) -> cor hex; reduz o croma até caber no sRGB */
+  function tone(h, c, t) {
+    if (t <= 0) return '#000000'; if (t >= 100) return '#ffffff';
+    const Y = t > 8 ? ((t + 16) / 116) ** 3 : t / 903.3, L = Math.cbrt(Y);
+    let v = lch2lin(L, c, h);
+    if (!inGamut(v)) { let lo = 0, hi = c; for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; inGamut(lch2lin(L, mid, h)) ? lo = mid : hi = mid; } v = lch2lin(L, lo, h); }
+    return '#' + v.map(x => Math.round(fromLin(Math.min(Math.max(x, 0), 1)) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  const TONES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100];
 
-  /* dynamic color based on album cover (if browser doesn't alloww extraction; fallback is hue config parameter ) */
+  function applyPalette(src) {
+    const neutral = !src;
+    const h = neutral ? 260 : src.h, c = neutral ? 0 : Math.min(Math.max(src.c, .08), .16);
+    const P = {
+      a1: [h, neutral ? .014 : c],              // primária
+      a2: [h, neutral ? .010 : c * .35],        // secundária
+      a3: [(h + 60) % 360, neutral ? .016 : c * .6], // terciária
+      n1: [h, neutral ? .004 : .010],           // neutra (superfícies)
+      n2: [h, neutral ? .006 : .020]            // neutra-variante (textos secundários, botões)
+    };
+    const t = (k, n) => tone(P[k][0], P[k][1], n);
+    const set = (k, v) => root.style.setProperty(k, v);
+    for (const k in P) for (const n of TONES) set(`--md-${k}-${n}`, t(k, n));   // paleta completa disponível p/ CSS
+    const roles = {
+      '--primary': t('a1', 80), '--on-primary': t('a1', 20), '--primary-container': t('a1', 30),
+      '--accent': t('a3', 80), '--on-accent': t('a3', 20), '--light': t('a1', 90),
+      '--text': t('n1', 94), '--muted': t('n2', 80),
+      '--surface': t('n1', 12), '--surface-hi': t('n1', 17), '--surface-top': t('n2', 30),
+      '--amb': t('a1', 40)
+    };
+    for (const k in roles) set(k, roles[k]);
+  }
+
+  /* escolhe a cor-fonte da capa: agrupa em buckets, pontua por população do matiz + croma (ignora cinzas) */
+  function pickSource(im) {
+    const N = 48, cv2 = document.createElement('canvas'); cv2.width = cv2.height = N;
+    const x = cv2.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, N, N);
+    const d = x.getImageData(0, 0, N, N).data, bk = new Map(); let total = 0;
+    for (let k = 0; k < d.length; k += 4) {
+      if (d[k + 3] < 125) continue; total++;
+      const key = (d[k] >> 4) << 8 | (d[k + 1] >> 4) << 4 | (d[k + 2] >> 4);
+      const e = bk.get(key) || [0, 0, 0, 0]; e[0]++; e[1] += d[k]; e[2] += d[k + 1]; e[3] += d[k + 2]; bk.set(key, e);
+    }
+    if (!total) return null;
+    const cands = [], bins = new Float32Array(360);
+    for (const [, e] of bk) {
+      const [L, C, h] = rgb2lch(e[1] / e[0], e[2] / e[0], e[3] / e[0]);
+      if (C < .03 || L < .12 || L > .97) continue;           // cinza / preto / branco não definem a paleta
+      cands.push({ n: e[0], C, h }); bins[Math.round(h) % 360] += e[0];
+    }
+    let best = null, bs = -1e9;
+    for (const q of cands) {
+      let pop = 0; for (let o = -7; o <= 7; o++) pop += bins[(Math.round(q.h) + o + 360) % 360];
+      pop /= total; if (pop < .01) continue;                 // matiz quase ausente na imagem
+      const ch = q.C / .0027, score = pop * 100 * .7 + (ch - 48) * (ch > 48 ? .1 : .3);
+      if (score > bs) { bs = score; best = q; }
+    }
+    return best && { h: best.h, c: best.C };
+  }
+
+  let tintId = 0;
   function tint(cover, hue) {
-    root.style.setProperty('--h', hue ?? 270);
-    root.style.removeProperty('--amb'); root.style.removeProperty('--s');
+    const id = ++tintId;
+    applyPalette(hue != null ? { h: hue, c: .1 } : null);    // fallback imediato (hue do config ou cinza neutro)
     if (!cover) return;
     const im = new Image();
-    im.onload = () => { try {
-      const c = document.createElement('canvas'); c.width = c.height = 16;
-      const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16);
-      const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, w = 0, pr = 0, pg = 0, pb = 0;
-      for (let k = 0; k < d.length; k += 4) { const m = Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) + 8; pr += d[k]; pg += d[k+1]; pb += d[k+2]; r += d[k]*m; g += d[k+1]*m; b += d[k+2]*m; w += m; }
-      const h = hueOf(r / w, g / w, b / w); if (h !== null) root.style.setProperty('--h', h);
-      const R = r / w / 255, G = g / w / 255, B = b / w / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2;
-      const sat = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
-      root.style.setProperty('--s', Math.round(Math.min(Math.max(sat * 100, 28), 75)) + '%');
-      const n = d.length / 4; root.style.setProperty('--amb', `rgb(${Math.round((r / w + pr / n) / 2)} ${Math.round((g / w + pg / n) / 2)} ${Math.round((b / w + pb / n) / 2)})`);
-    } catch (_) {} };
+    im.onload = () => { if (id !== tintId) return; try { applyPalette(pickSource(im)); } catch (_) {} };
     im.src = cover;
   }
 
@@ -331,8 +407,22 @@ button:disabled { opacity: .4; cursor: default; }
   addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
 
   $('back').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = document.referrer || '/'; });
-  const onScroll = () => root.style.setProperty('--p', Math.min(scrollY / 140, 1).toFixed(3));
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  /* título do topo (estilo Android 17):
+     - o título grande rola junto com a página e vai esvanecendo ao entrar por baixo da toolbar invisível (--big: 1 -> 0)
+     - só depois que ele some, o título pequeno (já centralizado com o ícone) aparece com fade-in (--small: 0 -> 1)
+     tudo ligado ao scroll, então funciona igual na ida e na volta */
+  const smooth = (p, a, b) => { const x = Math.min(Math.max((p - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
+  const big = $('ttl-big');
+  let D = 80;                                                // distância de rolagem para colapsar
+  const measure = () => { D = Math.max(big.offsetHeight * .85, 48); onScroll(); };
+  const onScroll = () => {
+    const f = Math.min(Math.max(scrollY / D, 0), 1);
+    root.style.setProperty('--big', (1 - smooth(f, 0, .72)).toFixed(3));
+    root.style.setProperty('--small', smooth(f, .74, 1).toFixed(3));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  measure();
 
   const cv = $('wave'), cx = cv.getContext('2d'); let t = 0;
   (function frame() {
@@ -345,8 +435,10 @@ button:disabled { opacity: .4; cursor: default; }
     cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
     const span = w - 14;
     // comprimento de onda em px (não em nº fixo de ciclos): retrato fica com ondas largas e suaves, como no player do Android
-    const L = Math.min(Math.max(span / 5.5, 46), 84);
-    const k = Math.PI * 2 / L, amp = Math.min(h * .3, L * .17);
+    const portrait = matchMedia('(orientation: portrait)').matches;
+    // paisagem: onda como estava; retrato: onda mais longa e bem mais baixa (~~~~)
+    const L = portrait ? Math.min(Math.max(span / 3.6, 70), 110) : Math.min(Math.max(span / 5.5, 46), 84);
+    const k = Math.PI * 2 / L, amp = portrait ? Math.min(h * .28, L * .12) : Math.min(h * .3, L * .17);
     cx.beginPath();
     for (let x = 4; x <= w - 10; x += .5) {
       const y = h / 2 + Math.sin((x - 4) * k - t) * amp;
