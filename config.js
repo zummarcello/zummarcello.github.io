@@ -10,7 +10,7 @@ window.PLAYER_CONFIG = {
   /*   ./main/fonts/MinhaFonte.woff2 */
   font: {
     family: "GoogleSans",
-    url: "https://raw.githubusercontent.com/zummarcello/zummarcello.github.io/main/fonts/google-sans.ttf"
+    url: "https://raw.githubusercontent.com/zummarcello/zummarcello.github.io/main/google-sans.ttf"
   },
 
   /* music.
