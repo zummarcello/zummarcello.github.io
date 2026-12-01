@@ -20,13 +20,13 @@ window.PLAYER_CONFIG = {
      hq     → show HQ draw icon */
   tracks: [
     {
-      src:    "music/cross-the-line.mp3",
+      src:    "cross-the-line.mp3",
       title:  "cross the line",
       artist: "pryme!",
       album:  "",
       year:   "",
       genre:  "",
-      cover:  "covers/cross-the-line.jpg",
+      cover:  "1796131493404.jpg",
       hue:    265,
       hq:     true
     }
