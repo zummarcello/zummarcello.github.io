@@ -1,51 +1,306 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-corner="right">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>~ an asynchronous exception</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #000;
-            color: #fff;
-            margin: 0;
-            padding: 0;
-        }
-        header {
-            background-color: #333;
-            color: white;
-            padding: 1rem 0;
-            text-align: center;
-        }
-        main {
-            padding: 2rem;
-        }
-        footer {
-            background-color: #333;
-            color: white;
-            text-align: center;
-            padding: 1rem 0;
-            position: fixed;
-            width: 100%;
-            bottom: 0;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>~ an asynchronous exception</title>
+<style>
+/* ============ TOKENS (Material Expressive) ============ */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 270; }
+:root {
+  --h: 270;
+  transition: --h 1s ease;
+  --bg: hsl(var(--h) 30% 5%);
+  --surface: hsl(var(--h) 28% 10%);
+  --surface-hi: hsl(var(--h) 16% 22%);
+  --surface-top: hsl(var(--h) 14% 32%);
+  --primary: hsl(var(--h) 90% 86%);
+  --on-primary: hsl(var(--h) 60% 12%);
+  --text: hsl(var(--h) 30% 96%);
+  --muted: hsl(var(--h) 14% 72%);
+  --glow: hsl(var(--h) 65% 42%);
+  --font: "Google Sans", "Product Sans", system-ui, sans-serif;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --mini: clamp(10.5rem, 38vmin, 15rem);
+  --edge: max(1rem, 2.4vmin);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0; min-height: 100dvh;
+  font-family: var(--font);
+  background: var(--bg); color: var(--text);
+  overflow-x: hidden;
+  padding: max(1.4rem, env(safe-area-inset-top)) max(1.4rem, 4vw) calc(var(--mini) + var(--edge) * 2 + env(safe-area-inset-bottom));
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+/* formas orgânicas que mudam de forma ao fundo */
+.blob { position: fixed; z-index: -1; background: var(--glow); opacity: .22; animation: morph 16s ease-in-out infinite alternate; }
+.blob.a { width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; }
+.blob.b { width: 55vmax; height: 55vmax; right: -20vmax; bottom: -25vmax; animation-duration: 21s; opacity: .16; }
+@keyframes morph {
+  0%   { border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%; transform: rotate(0); }
+  50%  { border-radius: 38% 62% 41% 59% / 60% 38% 62% 40%; }
+  100% { border-radius: 64% 36% 52% 48% / 38% 62% 38% 62%; transform: rotate(40deg); }
+}
+
+/* ============ PÁGINA ============ */
+.brand { font-size: clamp(1rem, 2.2vmin + .4rem, 1.5rem); color: var(--muted); }
+
+.story {
+  min-height: calc(100dvh - 8rem - var(--mini));
+  display: grid; gap: clamp(1.6rem, 5vh, 3.5rem);
+  grid-template-areas: "hero" "body" "twist";
+  align-content: center;
+  padding-top: 2rem;
+}
+.hero  { grid-area: hero; margin: 0; font-weight: 400; font-size: clamp(2.7rem, min(13vw, 17vh), 10rem); line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
+.body  { grid-area: body; display: grid; gap: 1.2em; align-content: center; }
+.body p { margin: 0; max-width: 26ch; font-size: clamp(1.4rem, min(5.6vw, 6.4vh), 3.2rem); line-height: 1.12; letter-spacing: -.015em; color: var(--muted); text-wrap: pretty; }
+.twist { grid-area: twist; margin: 0; font-weight: 400; color: var(--primary); font-size: clamp(2.4rem, min(11vw, 14vh), 8rem); line-height: 1; letter-spacing: -.03em; }
+.twist::after { content: ""; display: inline-block; width: .07em; height: .8em; margin-left: .12em; background: currentColor; vertical-align: -.05em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* entrada orquestrada */
+.hero, .body p, .twist { opacity: 0; transform: translateY(.5em) scale(.98); animation: land .9s var(--spring) forwards; }
+.hero { animation-delay: .2s; }
+.body p:nth-child(1) { animation-delay: 1s; }
+.body p:nth-child(2) { animation-delay: 1.5s; }
+.body p:nth-child(3) { animation-delay: 2s; }
+.twist { animation-delay: 3s; }
+@keyframes land { to { opacity: 1; transform: none; } }
+
+/* paisagem: duas colunas */
+@media (orientation: landscape) {
+  .story { grid-template-columns: 1.15fr 1fr; grid-template-areas: "hero body" "twist body"; align-content: stretch; }
+  .hero { align-self: end; } .twist { align-self: start; }
+}
+footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
+
+/* ============ PLAYER COMPACTO ============ */
+.mini {
+  position: fixed; z-index: 10;
+  bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  width: var(--mini); aspect-ratio: 1;
+  border-radius: 2.6rem; overflow: hidden;
+  background: var(--surface) center / cover no-repeat;
+  display: flex; align-items: flex-end;
+  padding: 1rem; cursor: pointer;
+  box-shadow: 0 14px 40px rgb(0 0 0 / .55);
+  --btn: clamp(2.5rem, 6.5vmin + .6rem, 3.2rem);
+  transition: transform .5s var(--spring), opacity .25s;
+  animation: pop-in .8s var(--spring) 3.6s both;
+}
+:root[data-corner="right"] .mini { right: calc(var(--edge) + env(safe-area-inset-right)); }
+:root[data-corner="left"]  .mini { left:  calc(var(--edge) + env(safe-area-inset-left)); }
+.mini::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, hsl(var(--h) 30% 5% / .88)); pointer-events: none; }
+.mini:hover { transform: scale(1.04); }
+.mini.hide { transform: scale(.4); opacity: 0; pointer-events: none; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.3) translateY(2rem); } }
+.row { position: relative; display: flex; align-items: center; gap: .45rem; width: 100%; }
+
+/* botões */
+.pill {
+  flex: 1; min-width: 0; height: var(--btn);
+  border-radius: 999px; background: var(--primary); color: var(--on-primary);
+  font-size: clamp(1rem, calc(var(--btn) * .42), 1.6rem);
+  transition: border-radius .5s var(--spring), transform .25s var(--spring);
+}
+body.playing .pill { border-radius: calc(var(--btn) * .36); }
+.pill:active { transform: scale(.93); }
+.cookie {
+  flex: none; width: var(--btn); height: var(--btn);
+  clip-path: var(--cookie); background: var(--surface-top);
+  display: grid; place-items: center;
+  transition: background .2s, filter .2s;
+}
+.cookie:hover { filter: brightness(1.25); } .cookie:active { filter: brightness(1.6); }
+body.playing .cookie { animation: spin 18s linear infinite; }
+body.playing .cookie svg { animation: spin 18s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+svg.i { width: 46%; height: 46%; fill: currentColor; }
+
+/* ============ PLAYER EXPANDIDO ============ */
+.sheet {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--surface);
+  --btn: clamp(3rem, 9vh, 4.4rem);
+  transform-origin: var(--ox, 100%) 100%;
+  transform: scale(.18); opacity: 0; visibility: hidden; border-radius: 4rem;
+  transition: transform .6s var(--spring), opacity .3s, border-radius .6s var(--ease), visibility 0s .6s;
+}
+:root[data-corner="left"] .sheet { --ox: 0%; }
+.sheet.open { transform: none; opacity: 1; visibility: visible; border-radius: 0; transition-delay: 0s; }
+
+.cover {
+  position: relative; min-height: 0;
+  background: hsl(var(--h) 40% 22%) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
+.cover.empty::after { content: attr(data-initial); position: absolute; inset: 0; display: grid; place-items: center; font-size: 30vmin; color: var(--primary); opacity: .35; }
+.hq { position: absolute; top: max(1.2rem, env(safe-area-inset-top)); right: 1.2rem; padding: .25rem .6rem; border-radius: .6rem; background: #fff; color: #000; font-size: 1rem; font-weight: 700; letter-spacing: .05em; }
+.close { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: 1.1rem; width: 3rem; height: 3rem; background: hsl(var(--h) 20% 12% / .6); backdrop-filter: blur(10px); clip-path: var(--cookie); display: grid; place-items: center; }
+
+.panel { padding: 0 max(1.4rem, 5vw) max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: clamp(.6rem, 1.6vh, 1.1rem); max-width: 40rem; width: 100%; justify-self: center; text-align: center; }
+.panel h2 { margin: 0; font-weight: 400; font-size: clamp(1.6rem, min(7vw, 5.4vh), 3rem); letter-spacing: -.025em; line-height: 1.05; }
+.artist { margin: 0; color: var(--muted); font-size: clamp(1.05rem, min(4.2vw, 3.2vh), 1.6rem); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.chips span { padding: .25rem .8rem; border-radius: 999px; background: var(--surface-hi); font-size: .85rem; color: var(--muted); }
+.chips span:empty { display: none; }
+.panel .row { margin-top: .3rem; }
+.panel .row.two { margin-top: 0; }
+.wave-wrap { flex: 1; min-width: 0; color: var(--primary); }
+canvas { display: block; width: 100%; height: 2.6rem; cursor: pointer; touch-action: none; }
+.times { display: flex; justify-content: space-between; font-size: .85rem; letter-spacing: .08em; color: var(--muted); }
+.actions { display: flex; justify-content: space-around; align-items: center; }
+.act { width: 3.2rem; height: 2.5rem; border-radius: 1.1rem; display: grid; place-items: center; transition: background .25s, width .4s var(--spring); }
+.act svg { width: 1.45rem; height: 1.45rem; fill: currentColor; }
+.act:hover { background: hsl(var(--h) 20% 100% / .1); }
+.act[aria-pressed="true"] { background: var(--surface-top); width: 4.6rem; }
+.act.like[aria-pressed="true"] { animation: pop .5s var(--spring); }
+@keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
+.next-up { margin: 0; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* paisagem (16:9 etc.): capa à esquerda, controles à direita */
+@media (orientation: landscape) {
+  .sheet { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cover { -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+  .panel { align-self: center; padding: 1rem max(1.4rem, 3vw); max-height: 100dvh; overflow-y: auto; }
+  .close { left: auto; right: 1.1rem; }
+  .hq { right: auto; left: 1.2rem; top: auto; bottom: 1.2rem; }
+}
+@media (orientation: landscape) and (max-height: 460px) { .chips, .next-up { display: none; } canvas { height: 2rem; } }
+
+button:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+</style>
 </head>
 <body>
-    <header>
-        <h1>~ 𝗮𝗻 𝗮𝘀𝘆𝗻𝗰𝗵𝗿𝗼𝗻𝗼𝘂𝘀 𝗲𝘅𝗰𝗲𝗽𝘁𝗶𝗼𝗻</h1>
-    </header>
-    <main>
-        <p>𝖍𝖊𝖑𝖑𝖔 𝖘𝖙𝖗𝖆𝖓𝖌𝖊𝖗! 𝖍𝖔𝖜 𝖆𝖗𝖊 𝖞𝖔𝖚 𝖙𝖔𝖉𝖆𝖞?</p>
-        <p>𝖞𝖊𝖆𝖗𝖘 𝖍𝖆𝖛𝖊 𝖕𝖆𝖘𝖘𝖊𝖉 𝖆𝖓𝖉 𝖙𝖍𝖊 𝖘𝖎𝖙𝖚𝖆𝖙𝖎𝖔𝖓 𝖎𝖘 𝖇𝖊𝖈𝖔𝖒𝖎𝖓𝖌 𝖎𝖓𝖈𝖗𝖊𝖆𝖘𝖎𝖓𝖌𝖑𝖞 𝖈𝖍𝖆𝖔𝖙𝖎𝖈 𝖎𝖓 𝖙𝖍𝖊 𝖜𝖔𝖗𝖑𝖉, 𝖉𝖔𝖓'𝖙 𝖞𝖔𝖚 𝖙𝖍𝖎𝖓𝖐?</p>
-        <p>𝖒𝖆𝖞𝖇𝖊 𝖜𝖊 𝖆𝖗𝖊 𝖇𝖊𝖎𝖓𝖌 𝖙𝖔𝖔 𝖉𝖗𝖆𝖒𝖆𝖙𝖎𝖈 𝖎𝖓 𝖞𝖊𝖆𝖗𝖓𝖎𝖓𝖌 𝖎𝖓 𝖙𝖍𝖊𝖘𝖊 𝖘𝖎𝖙𝖚𝖆𝖙𝖎𝖔𝖓𝖘 𝖔𝖗 𝖆𝖗𝖊 𝖜𝖊 𝖏𝖚𝖘𝖙 𝖜𝖔𝖗𝖗𝖎𝖊𝖉 𝖆𝖇𝖔𝖚𝖙 𝖔𝖚𝖗 𝖋𝖚𝖙𝖚𝖗𝖊?</p>
-        <p>𝖒𝖆𝖞𝖇𝖊 𝖙𝖍𝖎𝖘 𝖎𝖘 𝖏𝖚𝖘𝖙 𝖙𝖍𝖊 𝖕𝖔𝖘𝖙 𝖕𝖆𝖓𝖉𝖊𝖒𝖎𝖈 𝖘𝖙𝖗𝖊𝖘𝖘 𝖜𝖊 𝖋𝖊𝖊𝖑.</p>
-        <p>𝚋𝚞𝚝 𝚠𝚑𝚊𝚝 𝚒𝚏...</p>
-    </main>
-    <footer>
-        <p>&copy; 2026 • zummarcełło | all rights reserved. ©</p>
-    </footer>
+<div class="blob a"></div><div class="blob b"></div>
+
+<header class="brand">~ an asynchronous exception</header>
+
+<main class="story">
+  <h1 class="hero">hello, stranger! how are you today?</h1>
+  <div class="body">
+    <p>years have passed and the situation is becoming increasingly chaotic in the world, don’t you think?</p>
+    <p>maybe we are being too dramatic in yearning in these situations, or are we just worried about our future?</p>
+    <p>maybe this is just the post-pandemic stress we feel.</p>
+  </div>
+  <p class="twist">but what if...</p>
+</main>
+
+<footer>&copy; 2026 • zummarcełło | all rights reserved. ©</footer>
+
+<!-- ============ PLAYER COMPACTO ============ -->
+<aside class="mini" id="mini" role="button" tabindex="0" aria-label="Abrir player">
+  <div class="row">
+    <button class="cookie" data-action="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12l-9-6 9-6zM5 6h2v12H5z"/></svg></button>
+    <button class="pill" data-action="play">Pausar</button>
+    <button class="cookie" data-action="next" aria-label="Próxima"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6zm11 0h2v12h-2z"/></svg></button>
+  </div>
+</aside>
+
+<!-- ============ PLAYER EXPANDIDO ============ -->
+<section class="sheet" id="sheet" role="dialog" aria-label="Player" inert>
+  <div class="cover" id="cover">
+    <button class="close" data-action="close" aria-label="Fechar player"><svg class="i" viewBox="0 0 24 24" style="width:1.5rem;height:1.5rem"><path d="M7.4 8.6L12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
+  </div>
+  <div class="panel">
+    <h2 id="title">—</h2>
+    <p class="artist" id="artist"></p>
+    <div class="row">
+      <button class="cookie" data-action="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12l-9-6 9-6zM5 6h2v12H5z"/></svg></button>
+      <button class="pill" data-action="play">Pausar</button>
+      <button class="cookie" data-action="next" aria-label="Próxima"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6zm11 0h2v12h-2z"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const C = window.PLAYER_CONFIG || {};
+  const T = C.tracks || [];
+  let i = 0, playing = true;   // visual: começa "tocando" (botão mostra Pausar)
+
+  root.dataset.corner = C.corner === 'left' ? 'left' : 'right';
+
+  /* forma cookie (8 pontas arredondadas) */
+  const pts = [];
+  for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, r = 46 + 4 * Math.cos(8 * a); pts.push(`${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * Math.sin(a)).toFixed(1)}%`); }
+  root.style.setProperty('--cookie', `polygon(${pts.join(',')})`);
+
+  /* fonte custom do GitHub */
+  if (C.font && C.font.url) {
+    new FontFace(C.font.family || 'CustomFont', `url(${C.font.url})`, { display: 'swap' }).load()
+      .then(f => { document.fonts.add(f); root.style.setProperty('--font', `"${f.family}", "Google Sans", system-ui, sans-serif`); })
+      .catch(() => console.warn('Não foi possível carregar a fonte:', C.font.url));
+  }
+
+  const hueOf = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); if (!d) return null; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round((h * 60 + 360) % 360); };
+
+  /* cor dinâmica a partir da capa (se o navegador permitir; senão usa o hue do config) */
+  function tint(cover, hue) {
+    root.style.setProperty('--h', hue ?? 270);
+    if (!cover) return;
+    const im = new Image();
+    im.onload = () => { try {
+      const c = document.createElement('canvas'); c.width = c.height = 16;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16);
+      const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, w = 0;
+      for (let k = 0; k < d.length; k += 4) { const m = Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) + 8; r += d[k]*m; g += d[k+1]*m; b += d[k+2]*m; w += m; }
+      const h = hueOf(r / w, g / w, b / w); if (h !== null) root.style.setProperty('--h', h);
+    } catch (_) {} };
+    im.src = cover;
+  }
+
+  function load(n) {
+    if (!T.length) { $('title').textContent = 'sem faixas'; $('artist').textContent = 'adicione no config.js'; return; }
+    i = (n + T.length) % T.length;
+    const t = T[i], bg = t.cover ? `url("${t.cover}")` : 'none';
+    $('title').textContent = t.title || 'sem título';
+    $('artist').textContent = t.artist || '';
+    $('mini').style.backgroundImage = bg; $('cover').style.backgroundImage = bg;
+    $('cover').classList.toggle('empty', !t.cover);
+    $('cover').dataset.initial = (t.title || '?')[0];
+    document.title = `${t.title} • ${t.artist}`;
+    tint(t.cover, t.hue);
+  }
+
+  /* abrir / fechar */
+  const sheet = $('sheet'), mini = $('mini');
+  function open()  { sheet.inert = false; sheet.classList.add('open'); mini.classList.add('hide'); sheet.querySelector('.close').focus(); }
+  function close() { sheet.classList.remove('open'); sheet.inert = true; mini.classList.remove('hide'); mini.focus({ preventScroll: true }); }
+
+  function label() {
+    document.body.classList.toggle('playing', playing);
+    document.querySelectorAll('[data-action=play]').forEach(b => b.textContent = playing ? 'Pausar' : 'Tocar');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-action]');
+    if (!b) { if (mini.contains(e.target)) open(); return; }
+    const a = b.dataset.action;
+    if (a === 'play') { playing = !playing; label(); }
+    else if (a === 'next') load(i + 1);
+    else if (a === 'prev') load(i - 1);
+    else if (a === 'close') close();
+  });
+  mini.addEventListener('keydown', e => { if (e.target === mini && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
+
+  document.querySelectorAll('[data-action=prev],[data-action=next]').forEach(b => b.disabled = T.length < 2);
+  label(); load(0);
+})();
+</script>
 </body>
 </html>
-
