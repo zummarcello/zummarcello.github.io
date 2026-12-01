@@ -343,7 +343,10 @@ button:disabled { opacity: .4; cursor: default; }
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
     cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
-    const cycles = 6, k = Math.PI * 2 * cycles / (w - 14), amp = Math.min(h * .24, (w - 14) / cycles * .11);
+    const span = w - 14;
+    // comprimento de onda em px (não em nº fixo de ciclos): retrato fica com ondas largas e suaves, como no player do Android
+    const L = Math.min(Math.max(span / 5.5, 46), 84);
+    const k = Math.PI * 2 / L, amp = Math.min(h * .3, L * .17);
     cx.beginPath();
     for (let x = 4; x <= w - 10; x += .5) {
       const y = h / 2 + Math.sin((x - 4) * k - t) * amp;
