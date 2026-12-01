@@ -1,30 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" data-corner="right">
+<html lang="pt-BR" data-corner="right">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>~ an asynchronous exception</title>
+<title>Uma exceção assíncrona</title>
 <style>
 /* Material Expressive */
 @property --h { syntax: '<number>'; inherits: true; initial-value: 270; }
+@property --s { syntax: '<percentage>'; inherits: true; initial-value: 45%; }
 :root {
   --h: 270;
-  transition: --h 1s ease;
-  --bg: hsl(var(--h) 30% 5%);
-  --surface: hsl(var(--h) 28% 10%);
-  --surface-hi: hsl(var(--h) 16% 22%);
-  --surface-top: hsl(var(--h) 14% 32%);
-  --primary: hsl(var(--h) 90% 86%);
-  --on-primary: hsl(var(--h) 60% 12%);
-  --text: hsl(var(--h) 30% 96%);
-  --muted: hsl(var(--h) 14% 72%);
+  transition: --h 1s ease, --s 1s ease;
+  --bg: #000;
+  --surface: hsl(var(--h) calc(var(--s) * .3) 9%);
+  --surface-hi: hsl(var(--h) calc(var(--s) * .35) 20%);
+  --surface-top: hsl(var(--h) calc(var(--s) * .4) 30%);
+  --primary: hsl(var(--h) var(--s) 80%);
+  --on-primary: hsl(var(--h) var(--s) 15%);
+  --text: hsl(var(--h) calc(var(--s) * .2) 96%);
+  --muted: hsl(var(--h) calc(var(--s) * .25) 72%);
   --glow: hsl(var(--h) 65% 42%);
   --font: "Google Sans", "Product Sans", system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --mini: clamp(10.5rem, 38vmin, 15rem);
+  --mini: 4.6rem;
   --edge: max(1rem, 2.4vmin);
+  --p: 0;
+  --bar: 3rem;
+  --pad: max(1rem, env(safe-area-inset-top));
+  --padx: max(1.1rem, 4vw);
+  --tbig: clamp(2.2rem, min(9vw, 8vh), 3.6rem);
+  --amb: hsl(var(--h) 25% 38%);
+  --accent: hsl(var(--h) calc(var(--s) + 10%) 75%);
+  --light: hsl(var(--h) calc(var(--s) * .6) 92%);
+  --s: 45%;
 }
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
@@ -33,23 +43,20 @@ body {
   font-family: var(--font);
   background: var(--bg); color: var(--text);
   overflow-x: hidden;
-  padding: max(1.4rem, env(safe-area-inset-top)) max(1.4rem, 4vw) calc(var(--mini) + var(--edge) * 2 + env(safe-area-inset-bottom));
+  padding: calc(var(--pad) + var(--bar) + .6rem + var(--tbig) * 2.2 + 1rem) max(1.4rem, 4vw) calc(var(--mini) + var(--edge) * 2 + env(safe-area-inset-bottom));
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
 /* polished form according to material expressive design */
-.blob { position: fixed; z-index: -1; background: var(--glow); opacity: .22; animation: morph 16s ease-in-out infinite alternate; }
-.blob.a { width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; }
-.blob.b { width: 55vmax; height: 55vmax; right: -20vmax; bottom: -25vmax; animation-duration: 21s; opacity: .16; }
-@keyframes morph {
-  0%   { border-radius: 58% 42% 63% 37% / 45% 55% 45% 55%; transform: rotate(0); }
-  50%  { border-radius: 38% 62% 41% 59% / 60% 38% 62% 40%; }
-  100% { border-radius: 64% 36% 52% 48% / 38% 62% 38% 62%; transform: rotate(40deg); }
-}
 
 /* page config */
-.brand { font-size: clamp(1rem, 2.2vmin + .4rem, 1.5rem); color: var(--muted); }
+.top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: calc(var(--pad) + var(--bar) + .8rem + (var(--tbig) * 2.2 + .6rem) * (1 - var(--p))); background: linear-gradient(var(--bg) calc(100% - 1rem), transparent); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: hsl(var(--h) 14% 15%); transition: background .2s, transform .25s var(--spring); }
+.back:hover { background: hsl(var(--h) 14% 22%); } .back:active { transform: scale(.9); }
+.back svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+.top h1 { position: absolute; margin: 0; right: var(--padx); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; color: var(--text); left: calc(var(--padx) + (var(--bar) + .9rem) * var(--p)); top: calc(var(--pad) + (var(--bar) + .6rem) * (1 - var(--p)) + .73rem * var(--p)); font-size: calc(var(--tbig) - (var(--tbig) - 1.4rem) * var(--p)); pointer-events: none; }
 
 .story {
   min-height: calc(100dvh - 8rem - var(--mini));
@@ -60,7 +67,9 @@ button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); o
 }
 .hero  { grid-area: hero; margin: 0; font-weight: 400; font-size: clamp(2.7rem, min(13vw, 17vh), 10rem); line-height: .95; letter-spacing: -.035em; text-wrap: balance; }
 .body  { grid-area: body; display: grid; gap: 1.2em; align-content: center; }
-.body p { margin: 0; max-width: 26ch; font-size: clamp(1.4rem, min(5.6vw, 6.4vh), 3.2rem); line-height: 1.12; letter-spacing: -.015em; color: var(--muted); text-wrap: pretty; }
+.body p { margin: 0; max-width: 30ch; font-size: clamp(1.25rem, min(4.8vw, 5vh), 2.5rem); line-height: 1.12; letter-spacing: -.015em; color: var(--muted); text-wrap: pretty; }
+.hero .accent { color: var(--light); }
+.body p.q { color: var(--text); }
 .twist { grid-area: twist; margin: 0; font-weight: 400; color: var(--primary); font-size: clamp(2.4rem, min(11vw, 14vh), 8rem); line-height: 1; letter-spacing: -.03em; }
 .twist::after { content: ""; display: inline-block; width: .07em; height: .8em; margin-left: .12em; background: currentColor; vertical-align: -.05em; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -68,16 +77,14 @@ button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); o
 /* expand in animation */
 .hero, .body p, .twist { opacity: 0; transform: translateY(.5em) scale(.98); animation: land .9s var(--spring) forwards; }
 .hero { animation-delay: .2s; }
-.body p:nth-child(1) { animation-delay: 1s; }
-.body p:nth-child(2) { animation-delay: 1.5s; }
-.body p:nth-child(3) { animation-delay: 2s; }
-.twist { animation-delay: 3s; }
+.body p { animation-delay: calc(1s + var(--n) * .5s); }
+.twist { animation-delay: 4.6s; }
 @keyframes land { to { opacity: 1; transform: none; } }
 
 /* landscape: separate content */
 @media (orientation: landscape) {
-  .story { grid-template-columns: 1.15fr 1fr; grid-template-areas: "hero body" "twist body"; align-content: stretch; }
-  .hero { align-self: end; } .twist { align-self: start; }
+  .story { grid-template-columns: 1.15fr 1fr; grid-template-areas: "hero body" "hero twist"; align-content: start; align-items: start; }
+  .hero { align-self: start; } .twist { align-self: start; }
 }
 footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
 
@@ -85,22 +92,30 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
 .mini {
   position: fixed; z-index: 10;
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
-  width: var(--mini); aspect-ratio: 1;
-  border-radius: 2.6rem; overflow: hidden;
-  background: var(--surface) center / cover no-repeat;
-  display: flex; align-items: flex-end;
-  padding: 1rem; cursor: pointer;
+  width: min(calc(100vw - var(--edge) * 2), 26rem); height: var(--mini);
+  border-radius: 999px;
+  background: hsl(var(--h) 14% 11% / .94); backdrop-filter: blur(14px);
+  display: flex; align-items: center; gap: .9rem;
+  padding: .5rem .6rem .5rem .55rem; cursor: pointer;
   box-shadow: 0 14px 40px rgb(0 0 0 / .55);
-  --btn: clamp(2.5rem, 6.5vmin + .6rem, 3.2rem);
+  --btn: 3.6rem;
   transition: transform .5s var(--spring), opacity .25s;
   animation: pop-in .8s var(--spring) 3.6s both;
 }
 :root[data-corner="right"] .mini { right: calc(var(--edge) + env(safe-area-inset-right)); }
 :root[data-corner="left"]  .mini { left:  calc(var(--edge) + env(safe-area-inset-left)); }
-.mini::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, hsl(var(--h) 30% 5% / .88)); pointer-events: none; }
-.mini:hover { transform: scale(1.04); }
+.mini:hover { transform: scale(1.02); }
 .mini.hide { transform: scale(.4); opacity: 0; pointer-events: none; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.3) translateY(2rem); } }
+.thumb { flex: none; width: 3.5rem; height: 3.5rem; clip-path: var(--cookie); background: var(--surface) center / cover no-repeat; }
+.meta { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.meta b { font-weight: 400; font-size: 1.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta span { color: var(--muted); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini .cookie { background: var(--accent); color: var(--on-primary); }
+.mini .cookie svg { width: 44%; height: 44%; }
+.mini .ic-play { display: none; }
+body:not(.playing) .mini .ic-pause { display: none; }
+body:not(.playing) .mini .ic-play { display: block; }
 .row { position: relative; display: flex; align-items: center; gap: .45rem; width: 100%; }
 
 /* buttons style */
@@ -110,7 +125,7 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
   font-size: clamp(1rem, calc(var(--btn) * .42), 1.6rem);
   transition: border-radius .5s var(--spring), transform .25s var(--spring);
 }
-body.playing .pill { border-radius: calc(var(--btn) * .36); }
+body.playing .pill { border-radius: 999px; }
 .pill:active { transform: scale(.93); }
 .cookie {
   flex: none; width: var(--btn); height: var(--btn);
@@ -128,7 +143,7 @@ svg.i { width: 46%; height: 46%; fill: currentColor; }
 .sheet {
   position: fixed; inset: 0; z-index: 20;
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  background: var(--surface);
+  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 65%, #777) 0%, transparent 72%), linear-gradient(180deg, #030304 45%, color-mix(in srgb, var(--amb) 30%, #0b0b0d) 100%);
   --btn: clamp(3rem, 9vh, 4.4rem);
   transform-origin: var(--ox, 100%) 100%;
   transform: scale(.18); opacity: 0; visibility: hidden; border-radius: 4rem;
@@ -164,6 +179,11 @@ canvas { display: block; width: 100%; height: 2.6rem; cursor: pointer; touch-act
 .act[aria-pressed="true"] { background: var(--surface-top); width: 4.6rem; }
 .act.like[aria-pressed="true"] { animation: pop .5s var(--spring); }
 @keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
+.ctrl { display: grid; grid-template-columns: var(--btn) minmax(0, 1fr) var(--btn); grid-template-areas: "pill pill next" "prev wave wave"; gap: .7rem; align-items: center; margin-top: .6rem; }
+.ctrl .pill { grid-area: pill; background: #fff; color: #000; }
+.ctrl .next { grid-area: next; } .ctrl .prev { grid-area: prev; }
+.ctrl .cookie { background: rgb(255 255 255 / .16); color: #fff; width: 100%; height: auto; aspect-ratio: 1; }
+.ctrl .wave-wrap { grid-area: wave; color: #fff; padding-inline: .4rem; }
 .next-up { margin: 0; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* landscape: improve UI style based on screen dimensions */
@@ -183,29 +203,33 @@ button:disabled { opacity: .4; cursor: default; }
 </style>
 </head>
 <body>
-<div class="blob a"></div><div class="blob b"></div>
 
-<header class="brand">~ an asynchronous exception</header>
+<header class="top">
+  <button class="back" id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+  <h1>Uma exceção assíncrona</h1>
+</header>
 
 <main class="story">
-  <h1 class="hero">hello, stranger! how are you today?</h1>
+  <h1 class="hero"><span class="accent">Olá, visitante!</span> Como você está hoje?</h1>
   <div class="body">
-    <p>years have passed and the situation is becoming increasingly chaotic in the world, don’t you think?</p>
-    <p>maybe we are being too dramatic in yearning in these situations, or are we just worried about our future?</p>
-    <p>maybe this is just the post-pandemic stress we feel.</p>
+    <p style="--n:0">...Faz tanto tempo, não é mesmo?</p>
+    <p style="--n:1">Os anos passaram, o mundo mudou e, de alguma forma, parece estar cada vez mais caótico. Você também tem essa impressão?</p>
+    <p style="--n:2">Talvez estejamos exagerando. Talvez estejamos apenas dando importância demais a acontecimentos que fogem do nosso controle.</p>
+    <p style="--n:3">Ou será que estamos simplesmente preocupados com aquilo que o futuro nos reserva?</p>
+    <p style="--n:4">Quem sabe tudo isso não passe de um reflexo do estresse que carregamos desde a pandemia.</p>
+    <p style="--n:5" class="q">Mas... e se não for?</p>
+    <p style="--n:6" class="q">E se houver algo mais por trás de tudo isso?</p>
   </div>
-  <p class="twist">but what if...</p>
+  <p class="twist">E se...</p>
 </main>
 
 <footer>&copy; 2026 • zummarcełło | all rights reserved. ©</footer>
 
 <!-- colapsed player view -->
 <aside class="mini" id="mini" role="button" tabindex="0" aria-label="Abrir player">
-  <div class="row">
-    <button class="cookie" data-action="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12l-9-6 9-6zM5 6h2v12H5z"/></svg></button>
-    <button class="pill" data-action="play">Pausar</button>
-    <button class="cookie" data-action="next" aria-label="Próxima"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6zm11 0h2v12h-2z"/></svg></button>
-  </div>
+  <span class="thumb" id="thumb"></span>
+  <span class="meta"><b id="mtitle"></b><span id="martist"></span></span>
+  <button class="cookie" data-action="play" aria-label="Pausar"><svg class="i ic-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><svg class="i ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
 </aside>
 
 <!-- expanded player view -->
@@ -216,10 +240,11 @@ button:disabled { opacity: .4; cursor: default; }
   <div class="panel">
     <h2 id="title">—</h2>
     <p class="artist" id="artist"></p>
-    <div class="row">
-      <button class="cookie" data-action="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12l-9-6 9-6zM5 6h2v12H5z"/></svg></button>
+    <div class="ctrl">
       <button class="pill" data-action="play">Pausar</button>
-      <button class="cookie" data-action="next" aria-label="Próxima"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6zm11 0h2v12h-2z"/></svg></button>
+      <button class="cookie next" data-action="next" aria-label="Próxima"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6zm11 0h2v12h-2z"/></svg></button>
+      <button class="cookie prev" data-action="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12l-9-6 9-6zM5 6h2v12H5z"/></svg></button>
+      <div class="wave-wrap"><canvas id="wave" aria-hidden="true"></canvas></div>
     </div>
   </div>
 </section>
@@ -252,14 +277,19 @@ button:disabled { opacity: .4; cursor: default; }
   /* dynamic color based on album cover (if browser doesn't alloww extraction; fallback is hue config parameter ) */
   function tint(cover, hue) {
     root.style.setProperty('--h', hue ?? 270);
+    root.style.removeProperty('--amb'); root.style.removeProperty('--s');
     if (!cover) return;
     const im = new Image();
     im.onload = () => { try {
       const c = document.createElement('canvas'); c.width = c.height = 16;
       const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16);
-      const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, w = 0;
-      for (let k = 0; k < d.length; k += 4) { const m = Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) + 8; r += d[k]*m; g += d[k+1]*m; b += d[k+2]*m; w += m; }
+      const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, w = 0, pr = 0, pg = 0, pb = 0;
+      for (let k = 0; k < d.length; k += 4) { const m = Math.max(d[k], d[k+1], d[k+2]) - Math.min(d[k], d[k+1], d[k+2]) + 8; pr += d[k]; pg += d[k+1]; pb += d[k+2]; r += d[k]*m; g += d[k+1]*m; b += d[k+2]*m; w += m; }
       const h = hueOf(r / w, g / w, b / w); if (h !== null) root.style.setProperty('--h', h);
+      const R = r / w / 255, G = g / w / 255, B = b / w / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2;
+      const sat = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+      root.style.setProperty('--s', Math.round(Math.min(Math.max(sat * 100, 28), 75)) + '%');
+      const n = d.length / 4; root.style.setProperty('--amb', `rgb(${Math.round((r / w + pr / n) / 2)} ${Math.round((g / w + pg / n) / 2)} ${Math.round((b / w + pb / n) / 2)})`);
     } catch (_) {} };
     im.src = cover;
   }
@@ -270,7 +300,8 @@ button:disabled { opacity: .4; cursor: default; }
     const t = T[i], bg = t.cover ? `url("${t.cover}")` : 'none';
     $('title').textContent = t.title || 'sem título';
     $('artist').textContent = t.artist || '';
-    $('mini').style.backgroundImage = bg; $('cover').style.backgroundImage = bg;
+    $('mtitle').textContent = t.title || 'sem título'; $('martist').textContent = t.artist || '';
+    $('thumb').style.backgroundImage = bg; $('cover').style.backgroundImage = bg;
     $('cover').classList.toggle('empty', !t.cover);
     $('cover').dataset.initial = (t.title || '?')[0];
     document.title = `${t.title} • ${t.artist}`;
@@ -284,7 +315,8 @@ button:disabled { opacity: .4; cursor: default; }
 
   function label() {
     document.body.classList.toggle('playing', playing);
-    document.querySelectorAll('[data-action=play]').forEach(b => b.textContent = playing ? 'Pausar' : 'Tocar');
+    document.querySelectorAll('.pill[data-action=play]').forEach(b => b.textContent = playing ? 'Pausar' : 'Tocar');
+    document.querySelectorAll('.mini [data-action=play]').forEach(b => b.setAttribute('aria-label', playing ? 'Pausar' : 'Tocar'));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');
@@ -297,6 +329,30 @@ button:disabled { opacity: .4; cursor: default; }
   });
   mini.addEventListener('keydown', e => { if (e.target === mini && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
+
+  $('back').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = document.referrer || '/'; });
+  const onScroll = () => root.style.setProperty('--p', Math.min(scrollY / 140, 1).toFixed(3));
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const cv = $('wave'), cx = cv.getContext('2d'); let t = 0;
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (!sheet.classList.contains('open')) return;
+    const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w) return;
+    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+    cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
+    const cycles = 7, k = Math.PI * 2 * cycles / (w - 14), amp = h * .26;
+    cx.beginPath();
+    for (let x = 4; x <= w - 10; x++) {
+      const y = h / 2 + Math.sin((x - 4) * k - t) * amp;
+      x === 4 ? cx.moveTo(x, y) : cx.lineTo(x, y);
+    }
+    cx.stroke();
+    cx.beginPath(); cx.arc(w - 4, h / 2, 2.5, 0, Math.PI * 2); cx.fillStyle = cx.strokeStyle; cx.fill();
+    t += .05;
+  })();
 
   document.querySelectorAll('[data-action=prev],[data-action=next]').forEach(b => b.disabled = T.length < 2);
   label(); load(0);
