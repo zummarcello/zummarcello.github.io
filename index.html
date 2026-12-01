@@ -223,7 +223,7 @@ button:disabled { opacity: .4; cursor: default; }
   <p class="twist">E se...</p>
 </main>
 
-<footer>&copy; 2026 • zummarcełło | Todos os direitos reservados. ©</footer>
+<footer>&copy; 2026 • zummarcełło | all rights reserved. ©</footer>
 
 <!-- colapsed player view -->
 <aside class="mini" id="mini" role="button" tabindex="0" aria-label="Abrir player">
@@ -340,12 +340,12 @@ button:disabled { opacity: .4; cursor: default; }
     if (!sheet.classList.contains('open')) return;
     const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (!w) return;
-    if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
     cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
-    const cycles = 7, k = Math.PI * 2 * cycles / (w - 14), amp = h * .26;
+    const cycles = 6, k = Math.PI * 2 * cycles / (w - 14), amp = Math.min(h * .24, (w - 14) / cycles * .11);
     cx.beginPath();
-    for (let x = 4; x <= w - 10; x++) {
+    for (let x = 4; x <= w - 10; x += .5) {
       const y = h / 2 + Math.sin((x - 4) * k - t) * amp;
       x === 4 ? cx.moveTo(x, y) : cx.lineTo(x, y);
     }
