@@ -20,23 +20,33 @@
 @property --surface-hi { syntax: '<color>'; inherits: true; initial-value: #2b2b2e; }
 @property --surface-top { syntax: '<color>'; inherits: true; initial-value: #46474b; }
 @property --amb { syntax: '<color>'; inherits: true; initial-value: #5e5e62; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --ctrl-bg { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --ctrl-on { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --ctrl-btn { syntax: '<color>'; inherits: true; initial-value: #ffffff29; }
+@property --ctrl-on-btn { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --ctrl-wave { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 :root {
-  transition: --primary 1s ease, --on-primary 1s ease, --primary-container 1s ease, --accent 1s ease, --on-accent 1s ease, --light 1s ease, --text 1s ease, --muted 1s ease, --surface 1s ease, --surface-hi 1s ease, --surface-top 1s ease, --amb 1s ease;
-  --bg: #000;
+  transition: --primary 1s ease, --on-primary 1s ease, --primary-container 1s ease, --accent 1s ease, --on-accent 1s ease, --light 1s ease, --text 1s ease, --muted 1s ease, --surface 1s ease, --surface-hi 1s ease, --surface-top 1s ease, --amb 1s ease, --bg 1s ease, --ctrl-bg 1s ease, --ctrl-on 1s ease, --ctrl-btn 1s ease, --ctrl-on-btn 1s ease, --ctrl-wave 1s ease;
+  --sheet-top: #030304; --sheet-bot: #0b0b0d; --amb-base: #777;
+  --shadow: rgb(0 0 0 / .55); --hover: rgb(255 255 255 / .1);
   --font: "Google Sans", "Product Sans", system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --ease: cubic-bezier(.2, .8, .2, 1);
   --mini: 4.6rem;
   --edge: max(1rem, 2.4vmin);
-  --big: 1; --small: 0;
+  --p: 0; --px: 0; --py: 0;
   --bar: 3rem;
   --pad: max(1rem, env(safe-area-inset-top));
-  --tb: calc(var(--pad) + var(--bar) + .5rem);   /* altura da toolbar invisível */
   --padx: max(1.1rem, 4vw);
   --tbig: clamp(2.2rem, min(9vw, 8vh), 3.6rem);
 }
+/* tema do dispositivo/navegador: as cores vêm da paleta (JS), aqui ficam só as constantes de cada tema */
+@media (prefers-color-scheme: light) {
+  :root { --shadow: rgb(0 0 0 / .18); --hover: rgb(0 0 0 / .08); --amb-base: #fff; }
+}
 * { box-sizing: border-box; }
-html { color-scheme: dark; }
+html { color-scheme: dark light; }
 body {
   margin: 0; min-height: 100dvh;
   font-family: var(--font);
@@ -50,17 +60,12 @@ button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); o
 /* polished form according to material expressive design */
 
 /* page config */
-.top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: var(--tb); background: linear-gradient(var(--bg) calc(100% - .7rem), transparent); pointer-events: none; }
+.top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: calc(var(--pad) + var(--bar) + .8rem + (var(--tbig) * 2.2 + .6rem) * (1 - var(--p))); background: linear-gradient(var(--bg) calc(100% - 1rem), transparent); pointer-events: none; }
 .top > * { pointer-events: auto; }
-.back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: var(--surface-hi); transition: background .2s, transform .25s var(--spring); z-index: 2; }
+.back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: var(--surface-hi); transition: background .2s, transform .25s var(--spring); }
 .back:hover { background: var(--surface-top); } .back:active { transform: scale(.9); }
 .back svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
-
-/* título expandido (estilo Android 17): rola junto com o conteúdo, passa por baixo da toolbar invisível
-   e vai esvanecendo até sumir; não se move para o lado nem encolhe */
-.ttl-big { position: absolute; z-index: 7; margin: 0; left: var(--padx); right: var(--padx); top: calc(var(--pad) + var(--bar) + .6rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; font-size: var(--tbig); color: var(--text); opacity: var(--big); will-change: opacity; pointer-events: none; }
-/* título colapsado: já nasce pequeno, centralizado na vertical com o ícone, e só aparece (fade-in) depois que o grande sumiu */
-.ttl-small { position: absolute; z-index: 1; margin: 0; left: calc(var(--padx) + var(--bar) + .9rem); right: var(--padx); top: var(--pad); height: var(--bar); display: flex; align-items: center; font-weight: 400; font-size: 1.25rem; line-height: 1.1; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: var(--small); pointer-events: none; }
+.top h1 { position: absolute; margin: 0; right: var(--padx); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; color: var(--text); left: calc(var(--padx) + (var(--bar) + .9rem) * var(--px)); top: calc(var(--pad) + (var(--bar) + .6rem) * (1 - var(--py)) + .84rem * var(--py)); font-size: calc(var(--tbig) - (var(--tbig) - 1.2rem) * var(--p)); pointer-events: none; }
 
 .story {
   min-height: calc(100dvh - 8rem - var(--mini));
@@ -101,13 +106,18 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
   background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(14px);
   display: flex; align-items: center; gap: .9rem;
   padding: .5rem .6rem .5rem .55rem; cursor: pointer;
-  box-shadow: 0 14px 40px rgb(0 0 0 / .55);
+  box-shadow: 0 14px 40px var(--shadow);
   --btn: 3.6rem;
   transition: transform .5s var(--spring), opacity .25s;
   animation: pop-in .8s var(--spring) 3.6s both;
 }
 :root[data-corner="right"] .mini { right: calc(var(--edge) + env(safe-area-inset-right)); }
 :root[data-corner="left"]  .mini { left:  calc(var(--edge) + env(safe-area-inset-left)); }
+/* retrato: player recolhido centralizado (e o sheet abre a partir do centro); paisagem mantém o canto */
+@media (orientation: portrait) {
+  :root[data-corner] .mini { left: 0; right: 0; margin-inline: auto; }
+  :root[data-corner] .sheet { --ox: 50%; }
+}
 .mini:hover { transform: scale(1.02); }
 .mini.hide { transform: scale(.4); opacity: 0; pointer-events: none; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.3) translateY(2rem); } }
@@ -147,7 +157,7 @@ svg.i { width: 46%; height: 46%; fill: currentColor; }
 .sheet {
   position: fixed; inset: 0; z-index: 20;
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 65%, #777) 0%, transparent 72%), linear-gradient(180deg, #030304 45%, color-mix(in srgb, var(--amb) 30%, #0b0b0d) 100%);
+  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 65%, var(--amb-base)) 0%, transparent 72%), linear-gradient(180deg, var(--sheet-top) 45%, color-mix(in srgb, var(--amb) 30%, var(--sheet-bot)) 100%);
   --btn: clamp(3rem, 9vh, 4.4rem);
   transform-origin: var(--ox, 100%) 100%;
   transform: scale(.18); opacity: 0; visibility: hidden; border-radius: 4rem;
@@ -179,15 +189,15 @@ canvas { display: block; width: 100%; height: 2.6rem; cursor: pointer; touch-act
 .actions { display: flex; justify-content: space-around; align-items: center; }
 .act { width: 3.2rem; height: 2.5rem; border-radius: 1.1rem; display: grid; place-items: center; transition: background .25s, width .4s var(--spring); }
 .act svg { width: 1.45rem; height: 1.45rem; fill: currentColor; }
-.act:hover { background: rgb(255 255 255 / .1); }
+.act:hover { background: var(--hover); }
 .act[aria-pressed="true"] { background: var(--surface-top); width: 4.6rem; }
 .act.like[aria-pressed="true"] { animation: pop .5s var(--spring); }
 @keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
 .ctrl { display: grid; grid-template-columns: var(--btn) minmax(0, 1fr) var(--btn); grid-template-areas: "pill pill next" "prev wave wave"; gap: .7rem; align-items: center; margin-top: .6rem; }
-.ctrl .pill { grid-area: pill; background: #fff; color: #000; }
+.ctrl .pill { grid-area: pill; background: var(--ctrl-bg); color: var(--ctrl-on); }
 .ctrl .next { grid-area: next; } .ctrl .prev { grid-area: prev; }
-.ctrl .cookie { background: rgb(255 255 255 / .16); color: #fff; width: 100%; height: auto; aspect-ratio: 1; }
-.ctrl .wave-wrap { grid-area: wave; color: #fff; padding-inline: .4rem; }
+.ctrl .cookie { background: var(--ctrl-btn); color: var(--ctrl-on-btn); width: 100%; height: auto; aspect-ratio: 1; }
+.ctrl .wave-wrap { grid-area: wave; color: var(--ctrl-wave); padding-inline: .4rem; }
 .next-up { margin: 0; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* landscape: improve UI style based on screen dimensions */
@@ -210,9 +220,8 @@ button:disabled { opacity: .4; cursor: default; }
 
 <header class="top">
   <button class="back" id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
-  <div class="ttl-small" aria-hidden="true">Uma exceção assíncrona</div>
+  <h1>Uma exceção assíncrona</h1>
 </header>
-<h1 class="ttl-big" id="ttl-big">Uma exceção assíncrona</h1>
 
 <main class="story">
   <h1 class="hero"><span class="accent">Olá, visitante!</span> Como você está hoje?</h1>
@@ -228,7 +237,7 @@ button:disabled { opacity: .4; cursor: default; }
   <p class="twist">E se...</p>
 </main>
 
-<footer>&copy; 2026 · Marcełło Henrique (@zummarcełło) · Todos os direitos reservados. ©</footer>
+<footer>&copy; 2026 • zummarcełło | all rights reserved. ©</footer>
 
 <!-- colapsed player view -->
 <aside class="mini" id="mini" role="button" tabindex="0" aria-label="Abrir player">
@@ -277,10 +286,7 @@ button:disabled { opacity: .4; cursor: default; }
       .catch(() => console.warn('Não foi possível carregar a fonte:', C.font.url));
   }
 
-  /* ================= paleta de cores interna (igual ao Android / Monet) =================
-     1) pega as cores dominantes da capa  2) escolhe a cor-fonte (pontuação tipo Material Color Utilities)
-     3) gera paletas tonais (primária, secundária, terciária, neutra, neutra-variante) em OKLCH
-     4) mapeia papéis (--primary, --surface, --text...) e a página inteira usa só esses papéis */
+  /* internal colors pallete */
   const RAD = Math.PI / 180;
   const toLin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   const fromLin = v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055;
@@ -300,7 +306,7 @@ button:disabled { opacity: .4; cursor: default; }
     return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
   }
   const inGamut = v => v.every(x => x >= -.0005 && x <= 1.0005);
-  /* tom 0-100 (luminância CIE L*, como no HCT do Material) -> cor hex; reduz o croma até caber no sRGB */
+  /* tone 0–100 (CIE L* luminance, as in Materials HCT) hex color; reduce chroma until it fits within sRGB */
   function tone(h, c, t) {
     if (t <= 0) return '#000000'; if (t >= 100) return '#ffffff';
     const Y = t > 8 ? ((t + 16) / 116) ** 3 : t / 903.3, L = Math.cbrt(Y);
@@ -310,30 +316,44 @@ button:disabled { opacity: .4; cursor: default; }
   }
   const TONES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100];
 
+  const lightMQ = matchMedia('(prefers-color-scheme: light)');
+  let curSrc = null;
   function applyPalette(src) {
-    const neutral = !src;
+    curSrc = src;
+    const light = lightMQ.matches, neutral = !src;
     const h = neutral ? 260 : src.h, c = neutral ? 0 : Math.min(Math.max(src.c, .08), .16);
     const P = {
-      a1: [h, neutral ? .014 : c],              // primária
-      a2: [h, neutral ? .010 : c * .35],        // secundária
-      a3: [(h + 60) % 360, neutral ? .016 : c * .6], // terciária
-      n1: [h, neutral ? .004 : .010],           // neutra (superfícies)
-      n2: [h, neutral ? .006 : .020]            // neutra-variante (textos secundários, botões)
+      a1: [h, neutral ? .014 : c],              // primary
+      a2: [h, neutral ? .010 : c * .35],        // secondary
+      a3: [(h + 60) % 360, neutral ? .016 : c * .6], // tertiary
+      n1: [h, neutral ? .004 : .010],           // neutral (surfaces)
+      n2: [h, neutral ? .006 : .020]            // neutral variant (secondary texts and buttons)
     };
     const t = (k, n) => tone(P[k][0], P[k][1], n);
     const set = (k, v) => root.style.setProperty(k, v);
-    for (const k in P) for (const n of TONES) set(`--md-${k}-${n}`, t(k, n));   // paleta completa disponível p/ CSS
-    const roles = {
+    for (const k in P) for (const n of TONES) set(`--md-${k}-${n}`, t(k, n));   // color pallete using CSS
+    /* same colors including neutral, primary and secondary colors for all content and background */
+    const roles = light ? {
+      '--bg': t('n1', 98), '--text': t('n1', 10), '--muted': t('n2', 30),
+      '--primary': t('a1', 40), '--on-primary': '#ffffff', '--primary-container': t('a1', 90),
+      '--accent': t('a3', 40), '--on-accent': '#ffffff', '--light': t('a1', 40),
+      '--surface': t('n1', 94), '--surface-hi': t('n1', 90), '--surface-top': t('n2', 80),
+      '--amb': t('a1', 80), '--sheet-top': t('n1', 98), '--sheet-bot': t('n1', 95),
+      '--ctrl-bg': t('a1', 40), '--ctrl-on': '#ffffff', '--ctrl-btn': t('a2', 90), '--ctrl-on-btn': t('a2', 10), '--ctrl-wave': t('a1', 40)
+    } : {
+      '--bg': '#000000', '--text': t('n1', 94), '--muted': t('n2', 80),
       '--primary': t('a1', 80), '--on-primary': t('a1', 20), '--primary-container': t('a1', 30),
       '--accent': t('a3', 80), '--on-accent': t('a3', 20), '--light': t('a1', 90),
-      '--text': t('n1', 94), '--muted': t('n2', 80),
       '--surface': t('n1', 12), '--surface-hi': t('n1', 17), '--surface-top': t('n2', 30),
-      '--amb': t('a1', 40)
+      '--amb': t('a1', 40), '--sheet-top': '#030304', '--sheet-bot': '#0b0b0d',
+      '--ctrl-bg': '#ffffff', '--ctrl-on': '#000000', '--ctrl-btn': '#ffffff29', '--ctrl-on-btn': '#ffffff', '--ctrl-wave': '#ffffff'
     };
     for (const k in roles) set(k, roles[k]);
+    const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = roles['--bg'];
   }
+  lightMQ.addEventListener('change', () => applyPalette(curSrc));   // experimental light theme support
 
-  /* escolhe a cor-fonte da capa: agrupa em buckets, pontua por população do matiz + croma (ignora cinzas) */
+  /* set font color based on album art */
   function pickSource(im) {
     const N = 48, cv2 = document.createElement('canvas'); cv2.width = cv2.height = N;
     const x = cv2.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, N, N);
@@ -407,22 +427,15 @@ button:disabled { opacity: .4; cursor: default; }
   addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
 
   $('back').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = document.referrer || '/'; });
-  /* título do topo (estilo Android 17):
-     - o título grande rola junto com a página e vai esvanecendo ao entrar por baixo da toolbar invisível (--big: 1 -> 0)
-     - só depois que ele some, o título pequeno (já centralizado com o ícone) aparece com fade-in (--small: 0 -> 1)
-     tudo ligado ao scroll, então funciona igual na ida e na volta */
+  /* title math */
   const smooth = (p, a, b) => { const x = Math.min(Math.max((p - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
-  const big = $('ttl-big');
-  let D = 80;                                                // distância de rolagem para colapsar
-  const measure = () => { D = Math.max(big.offsetHeight * .85, 48); onScroll(); };
   const onScroll = () => {
-    const f = Math.min(Math.max(scrollY / D, 0), 1);
-    root.style.setProperty('--big', (1 - smooth(f, 0, .72)).toFixed(3));
-    root.style.setProperty('--small', smooth(f, .74, 1).toFixed(3));
+    const p = Math.min(scrollY / 140, 1);
+    root.style.setProperty('--p', p.toFixed(3));
+    root.style.setProperty('--px', smooth(p, .4, .8).toFixed(3));
+    root.style.setProperty('--py', smooth(p, .65, 1).toFixed(3));
   };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', measure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  measure();
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   const cv = $('wave'), cx = cv.getContext('2d'); let t = 0;
   (function frame() {
@@ -434,9 +447,9 @@ button:disabled { opacity: .4; cursor: default; }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
     cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
     const span = w - 14;
-    // comprimento de onda em px (não em nº fixo de ciclos): retrato fica com ondas largas e suaves, como no player do Android
+    // waveform height
     const portrait = matchMedia('(orientation: portrait)').matches;
-    // paisagem: onda como estava; retrato: onda mais longa e bem mais baixa (~~~~)
+    // landscape: waveform light (~~~~)
     const L = portrait ? Math.min(Math.max(span / 3.6, 70), 110) : Math.min(Math.max(span / 5.5, 46), 84);
     const k = Math.PI * 2 / L, amp = portrait ? Math.min(h * .28, L * .12) : Math.min(h * .3, L * .17);
     cx.beginPath();
