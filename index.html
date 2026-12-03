@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Uma exceção assíncrona</title>
 <style>
-/* Material Expressive */
-/* paleta dinâmica: gerada em JS a partir da capa (tonal palettes OKLCH, estilo Material You / Monet) */
+/* material expressive */
+/* paleta dinâmica */
 @property --primary { syntax: '<color>'; inherits: true; initial-value: #c6c6cb; }
 @property --on-primary { syntax: '<color>'; inherits: true; initial-value: #2f3033; }
 @property --primary-container { syntax: '<color>'; inherits: true; initial-value: #46474b; }
@@ -21,14 +21,16 @@
 @property --surface-top { syntax: '<color>'; inherits: true; initial-value: #46474b; }
 @property --amb { syntax: '<color>'; inherits: true; initial-value: #5e5e62; }
 @property --bg { syntax: '<color>'; inherits: true; initial-value: #000000; }
-@property --ctrl-bg { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
-@property --ctrl-on { syntax: '<color>'; inherits: true; initial-value: #000000; }
-@property --ctrl-btn { syntax: '<color>'; inherits: true; initial-value: #ffffff29; }
-@property --ctrl-on-btn { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
-@property --ctrl-wave { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --d-text { syntax: '<color>'; inherits: true; initial-value: #ececf0; }
+@property --d-muted { syntax: '<color>'; inherits: true; initial-value: #c4c5cb; }
+@property --d-primary { syntax: '<color>'; inherits: true; initial-value: #c6c6cb; }
+@property --d-primary-container { syntax: '<color>'; inherits: true; initial-value: #46474b; }
+@property --d-surface { syntax: '<color>'; inherits: true; initial-value: #1d1d20; }
+@property --d-surface-hi { syntax: '<color>'; inherits: true; initial-value: #2b2b2e; }
+@property --d-surface-top { syntax: '<color>'; inherits: true; initial-value: #46474b; }
+@property --d-amb { syntax: '<color>'; inherits: true; initial-value: #5e5e62; }
 :root {
-  transition: --primary 1s ease, --on-primary 1s ease, --primary-container 1s ease, --accent 1s ease, --on-accent 1s ease, --light 1s ease, --text 1s ease, --muted 1s ease, --surface 1s ease, --surface-hi 1s ease, --surface-top 1s ease, --amb 1s ease, --bg 1s ease, --ctrl-bg 1s ease, --ctrl-on 1s ease, --ctrl-btn 1s ease, --ctrl-on-btn 1s ease, --ctrl-wave 1s ease;
-  --sheet-top: #030304; --sheet-bot: #0b0b0d; --amb-base: #777;
+  transition: --primary 1s ease, --on-primary 1s ease, --primary-container 1s ease, --accent 1s ease, --on-accent 1s ease, --light 1s ease, --text 1s ease, --muted 1s ease, --surface 1s ease, --surface-hi 1s ease, --surface-top 1s ease, --amb 1s ease, --bg 1s ease, --d-text 1s ease, --d-muted 1s ease, --d-primary 1s ease, --d-primary-container 1s ease, --d-surface 1s ease, --d-surface-hi 1s ease, --d-surface-top 1s ease, --d-amb 1s ease;
   --shadow: rgb(0 0 0 / .55); --hover: rgb(255 255 255 / .1);
   --font: "Google Sans", "Product Sans", system-ui, sans-serif;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -41,9 +43,9 @@
   --padx: max(1.1rem, 4vw);
   --tbig: clamp(2.2rem, min(9vw, 8vh), 3.6rem);
 }
-/* tema do dispositivo/navegador: as cores vêm da paleta (JS), aqui ficam só as constantes de cada tema */
+/* tema claro */
 @media (prefers-color-scheme: light) {
-  :root { --shadow: rgb(0 0 0 / .18); --hover: rgb(0 0 0 / .08); --amb-base: #fff; }
+  :root { --shadow: rgb(0 0 0 / .18); --hover: rgb(0 0 0 / .08); }
 }
 * { box-sizing: border-box; }
 html { color-scheme: dark light; }
@@ -57,9 +59,7 @@ body {
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
 button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
-/* polished form according to material expressive design */
-
-/* page config */
+/* layout da página */
 .top { position: fixed; inset: 0 0 auto 0; z-index: 8; height: calc(var(--pad) + var(--bar) + .8rem + (var(--tbig) * 2.2 + .6rem) * (1 - var(--p))); background: linear-gradient(var(--bg) calc(100% - 1rem), transparent); pointer-events: none; }
 .top > * { pointer-events: auto; }
 .back { position: absolute; left: var(--padx); top: var(--pad); width: var(--bar); height: var(--bar); border-radius: 50%; display: grid; place-items: center; background: var(--surface-hi); transition: background .2s, transform .25s var(--spring); }
@@ -83,21 +83,21 @@ button:focus-visible, .mini:focus-visible { outline: 3px solid var(--primary); o
 .twist::after { content: ""; display: inline-block; width: .07em; height: .8em; margin-left: .12em; background: currentColor; vertical-align: -.05em; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* expand in animation */
+/* animação de entrada */
 .hero, .body p, .twist { opacity: 0; transform: translateY(.5em) scale(.98); animation: land .9s var(--spring) forwards; }
 .hero { animation-delay: .2s; }
 .body p { animation-delay: calc(1s + var(--n) * .5s); }
 .twist { animation-delay: 4.6s; }
 @keyframes land { to { opacity: 1; transform: none; } }
 
-/* landscape: separate content */
+/* paisagem */
 @media (orientation: landscape) {
   .story { grid-template-columns: 1.15fr 1fr; grid-template-areas: "hero body" "hero twist"; align-content: start; align-items: start; }
   .hero { align-self: start; } .twist { align-self: start; }
 }
 footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
 
-/* colapsed player */
+/* mini player */
 .mini {
   position: fixed; z-index: 10;
   bottom: calc(var(--edge) + env(safe-area-inset-bottom));
@@ -113,7 +113,7 @@ footer { margin-top: 2rem; color: var(--muted); font-size: .9rem; }
 }
 :root[data-corner="right"] .mini { right: calc(var(--edge) + env(safe-area-inset-right)); }
 :root[data-corner="left"]  .mini { left:  calc(var(--edge) + env(safe-area-inset-left)); }
-/* retrato: player recolhido centralizado (e o sheet abre a partir do centro); paisagem mantém o canto */
+/* retrato */
 @media (orientation: portrait) {
   :root[data-corner] .mini { left: 0; right: 0; margin-inline: auto; }
   :root[data-corner] .sheet { --ox: 50%; }
@@ -132,7 +132,7 @@ body:not(.playing) .mini .ic-pause { display: none; }
 body:not(.playing) .mini .ic-play { display: block; }
 .row { position: relative; display: flex; align-items: center; gap: .45rem; width: 100%; }
 
-/* buttons style */
+/* botões */
 .pill {
   flex: 1; min-width: 0; height: var(--btn);
   border-radius: 999px; background: var(--primary); color: var(--on-primary);
@@ -153,11 +153,15 @@ body.playing .cookie svg { animation: spin 18s linear infinite reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 svg.i { width: 46%; height: 46%; fill: currentColor; }
 
-/* expanded player */
+/* player expandido */
 .sheet {
   position: fixed; inset: 0; z-index: 20;
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
-  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 65%, var(--amb-base)) 0%, transparent 72%), linear-gradient(180deg, var(--sheet-top) 45%, color-mix(in srgb, var(--amb) 30%, var(--sheet-bot)) 100%);
+  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 65%, #777) 0%, transparent 72%), linear-gradient(180deg, #030304 45%, color-mix(in srgb, var(--amb) 30%, #0b0b0d) 100%);
+  /* paleta escura fixa */
+  --text: var(--d-text); --muted: var(--d-muted); --primary: var(--d-primary); --primary-container: var(--d-primary-container);
+  --surface: var(--d-surface); --surface-hi: var(--d-surface-hi); --surface-top: var(--d-surface-top); --amb: var(--d-amb);
+  --hover: rgb(255 255 255 / .1); color: var(--text);
   --btn: clamp(3rem, 9vh, 4.4rem);
   transform-origin: var(--ox, 100%) 100%;
   transform: scale(.18); opacity: 0; visibility: hidden; border-radius: 4rem;
@@ -166,8 +170,14 @@ svg.i { width: 46%; height: 46%; fill: currentColor; }
 :root[data-corner="left"] .sheet { --ox: 0%; }
 .sheet.open { transform: none; opacity: 1; visibility: visible; border-radius: 0; transition-delay: 0s; }
 
+.bgblur {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  background: center / cover no-repeat; filter: blur(46px) saturate(1.35) brightness(.8); transform: scale(1.35); /* fundo borrado */
+}
+.sheet::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(90% 55% at 100% 100%, color-mix(in srgb, var(--amb) 50%, transparent) 0%, transparent 72%), linear-gradient(180deg, rgb(0 0 0 / .25) 0%, rgb(0 0 0 / .62) 100%); }
 .cover {
-  position: relative; min-height: 0;
+  position: relative; z-index: 1; min-height: 0;
   background: var(--primary-container) center / cover no-repeat;
   -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
 }
@@ -175,7 +185,7 @@ svg.i { width: 46%; height: 46%; fill: currentColor; }
 .hq { position: absolute; top: max(1.2rem, env(safe-area-inset-top)); right: 1.2rem; padding: .25rem .6rem; border-radius: .6rem; background: #fff; color: #000; font-size: 1rem; font-weight: 700; letter-spacing: .05em; }
 .close { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: 1.1rem; width: 3rem; height: 3rem; background: color-mix(in srgb, var(--surface) 60%, transparent); backdrop-filter: blur(10px); clip-path: var(--cookie); display: grid; place-items: center; }
 
-.panel { padding: 0 max(1.4rem, 5vw) max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: clamp(.6rem, 1.6vh, 1.1rem); max-width: 40rem; width: 100%; justify-self: center; text-align: center; }
+.panel { position: relative; z-index: 1; padding: 0 max(1.4rem, 5vw) max(1.2rem, env(safe-area-inset-bottom)); display: grid; gap: clamp(.6rem, 1.6vh, 1.1rem); max-width: 40rem; width: 100%; justify-self: center; text-align: center; }
 .panel h2 { margin: 0; font-weight: 400; font-size: clamp(1.6rem, min(7vw, 5.4vh), 3rem); letter-spacing: -.025em; line-height: 1.05; }
 .artist { margin: 0; color: var(--muted); font-size: clamp(1.05rem, min(4.2vw, 3.2vh), 1.6rem); }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
@@ -194,13 +204,13 @@ canvas { display: block; width: 100%; height: 2.6rem; cursor: pointer; touch-act
 .act.like[aria-pressed="true"] { animation: pop .5s var(--spring); }
 @keyframes pop { 40% { transform: scale(1.35) rotate(-12deg); } }
 .ctrl { display: grid; grid-template-columns: var(--btn) minmax(0, 1fr) var(--btn); grid-template-areas: "pill pill next" "prev wave wave"; gap: .7rem; align-items: center; margin-top: .6rem; }
-.ctrl .pill { grid-area: pill; background: var(--ctrl-bg); color: var(--ctrl-on); }
+.ctrl .pill { grid-area: pill; background: #fff; color: #000; }
 .ctrl .next { grid-area: next; } .ctrl .prev { grid-area: prev; }
-.ctrl .cookie { background: var(--ctrl-btn); color: var(--ctrl-on-btn); width: 100%; height: auto; aspect-ratio: 1; }
-.ctrl .wave-wrap { grid-area: wave; color: var(--ctrl-wave); padding-inline: .4rem; }
+.ctrl .cookie { background: rgb(255 255 255 / .16); color: #fff; width: 100%; height: auto; aspect-ratio: 1; }
+.ctrl .wave-wrap { grid-area: wave; color: #fff; padding-inline: .4rem; }
 .next-up { margin: 0; font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* landscape: improve UI style based on screen dimensions */
+/* paisagem player */
 @media (orientation: landscape) {
   .sheet { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .cover { -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
@@ -237,17 +247,18 @@ button:disabled { opacity: .4; cursor: default; }
   <p class="twist">E se...</p>
 </main>
 
-<footer>&copy; 2026 • zummarcełło | all rights reserved. ©</footer>
+<footer>&copy; 2026 • zummarcełło | all rights reserved.</footer>
 
-<!-- colapsed player view -->
+<!-- mini player -->
 <aside class="mini" id="mini" role="button" tabindex="0" aria-label="Abrir player">
   <span class="thumb" id="thumb"></span>
   <span class="meta"><b id="mtitle"></b><span id="martist"></span></span>
   <button class="cookie" data-action="play" aria-label="Pausar"><svg class="i ic-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><svg class="i ic-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
 </aside>
 
-<!-- expanded player view -->
+<!-- player expandido -->
 <section class="sheet" id="sheet" role="dialog" aria-label="Player" inert>
+  <div class="bgblur" id="bgblur"></div>
   <div class="cover" id="cover">
     <button class="close" data-action="close" aria-label="Fechar player"><svg class="i" viewBox="0 0 24 24" style="width:1.5rem;height:1.5rem"><path d="M7.4 8.6L12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
   </div>
@@ -270,23 +281,23 @@ button:disabled { opacity: .4; cursor: default; }
   const root = document.documentElement;
   const C = window.PLAYER_CONFIG || {};
   const T = C.tracks || [];
-  let i = 0, playing = true;   // visual: começa "tocando" (botão mostra Pausar)
+  let i = 0, playing = true; // estado inicial
 
   root.dataset.corner = C.corner === 'left' ? 'left' : 'right';
 
-  /* cookie mask rounded */
+  /* máscara cookie */
   const pts = [];
   for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, r = 46 + 4 * Math.cos(8 * a); pts.push(`${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * Math.sin(a)).toFixed(1)}%`); }
   root.style.setProperty('--cookie', `polygon(${pts.join(',')})`);
 
-  /* ttf loadable font config */
+  /* fonte customizada */
   if (C.font && C.font.url) {
     new FontFace(C.font.family || 'CustomFont', `url(${C.font.url})`, { display: 'swap' }).load()
       .then(f => { document.fonts.add(f); root.style.setProperty('--font', `"${f.family}", "Google Sans", system-ui, sans-serif`); })
       .catch(() => console.warn('Não foi possível carregar a fonte:', C.font.url));
   }
 
-  /* internal colors pallete */
+  /* paleta de cores dinâmica */
   const RAD = Math.PI / 180;
   const toLin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
   const fromLin = v => v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055;
@@ -306,7 +317,7 @@ button:disabled { opacity: .4; cursor: default; }
     return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
   }
   const inGamut = v => v.every(x => x >= -.0005 && x <= 1.0005);
-  /* tone 0–100 (CIE L* luminance, as in Materials HCT) hex color; reduce chroma until it fits within sRGB */
+  /* tom para hex */
   function tone(h, c, t) {
     if (t <= 0) return '#000000'; if (t >= 100) return '#ffffff';
     const Y = t > 8 ? ((t + 16) / 116) ** 3 : t / 903.3, L = Math.cbrt(Y);
@@ -323,37 +334,36 @@ button:disabled { opacity: .4; cursor: default; }
     const light = lightMQ.matches, neutral = !src;
     const h = neutral ? 260 : src.h, c = neutral ? 0 : Math.min(Math.max(src.c, .08), .16);
     const P = {
-      a1: [h, neutral ? .014 : c],              // primary
-      a2: [h, neutral ? .010 : c * .35],        // secondary
-      a3: [(h + 60) % 360, neutral ? .016 : c * .6], // tertiary
-      n1: [h, neutral ? .004 : .010],           // neutral (surfaces)
-      n2: [h, neutral ? .006 : .020]            // neutral variant (secondary texts and buttons)
+      a1: [h, neutral ? .014 : c], // primária
+      a2: [h, neutral ? .010 : c * .35], // secundária
+      a3: [(h + 60) % 360, neutral ? .016 : c * .6], // terciária
+      n1: [h, neutral ? .004 : .010], // neutra
+      n2: [h, neutral ? .006 : .020] // neutra variante
     };
     const t = (k, n) => tone(P[k][0], P[k][1], n);
     const set = (k, v) => root.style.setProperty(k, v);
-    for (const k in P) for (const n of TONES) set(`--md-${k}-${n}`, t(k, n));   // color pallete using CSS
-    /* same colors including neutral, primary and secondary colors for all content and background */
+    for (const k in P) for (const n of TONES) set(`--md-${k}-${n}`, t(k, n)); // escala completa
+    /* papéis da página */
+    const dark = {
+      '--bg': '#000000', '--text': t('n1', 94), '--muted': t('n2', 80),
+      '--primary': t('a1', 80), '--on-primary': t('a1', 20), '--primary-container': t('a1', 30),
+      '--accent': t('a3', 80), '--on-accent': t('a3', 20), '--light': t('a1', 90),
+      '--surface': t('n1', 12), '--surface-hi': t('n1', 17), '--surface-top': t('n2', 30), '--amb': t('a1', 40)
+    };
     const roles = light ? {
       '--bg': t('n1', 98), '--text': t('n1', 10), '--muted': t('n2', 30),
       '--primary': t('a1', 40), '--on-primary': '#ffffff', '--primary-container': t('a1', 90),
       '--accent': t('a3', 40), '--on-accent': '#ffffff', '--light': t('a1', 40),
-      '--surface': t('n1', 94), '--surface-hi': t('n1', 90), '--surface-top': t('n2', 80),
-      '--amb': t('a1', 80), '--sheet-top': t('n1', 98), '--sheet-bot': t('n1', 95),
-      '--ctrl-bg': t('a1', 40), '--ctrl-on': '#ffffff', '--ctrl-btn': t('a2', 90), '--ctrl-on-btn': t('a2', 10), '--ctrl-wave': t('a1', 40)
-    } : {
-      '--bg': '#000000', '--text': t('n1', 94), '--muted': t('n2', 80),
-      '--primary': t('a1', 80), '--on-primary': t('a1', 20), '--primary-container': t('a1', 30),
-      '--accent': t('a3', 80), '--on-accent': t('a3', 20), '--light': t('a1', 90),
-      '--surface': t('n1', 12), '--surface-hi': t('n1', 17), '--surface-top': t('n2', 30),
-      '--amb': t('a1', 40), '--sheet-top': '#030304', '--sheet-bot': '#0b0b0d',
-      '--ctrl-bg': '#ffffff', '--ctrl-on': '#000000', '--ctrl-btn': '#ffffff29', '--ctrl-on-btn': '#ffffff', '--ctrl-wave': '#ffffff'
-    };
+      '--surface': t('n1', 94), '--surface-hi': t('n1', 90), '--surface-top': t('n2', 80), '--amb': t('a1', 80)
+    } : dark;
     for (const k in roles) set(k, roles[k]);
+    /* paleta escura player */
+    for (const k of ['text', 'muted', 'primary', 'primary-container', 'surface', 'surface-hi', 'surface-top', 'amb']) set('--d-' + k, dark['--' + k]);
     const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = roles['--bg'];
   }
-  lightMQ.addEventListener('change', () => applyPalette(curSrc));   // experimental light theme support
+  lightMQ.addEventListener('change', () => applyPalette(curSrc)); // escuta tema
 
-  /* set font color based on album art */
+  /* cor fonte da capa */
   function pickSource(im) {
     const N = 48, cv2 = document.createElement('canvas'); cv2.width = cv2.height = N;
     const x = cv2.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, N, N);
@@ -367,13 +377,13 @@ button:disabled { opacity: .4; cursor: default; }
     const cands = [], bins = new Float32Array(360);
     for (const [, e] of bk) {
       const [L, C, h] = rgb2lch(e[1] / e[0], e[2] / e[0], e[3] / e[0]);
-      if (C < .03 || L < .12 || L > .97) continue;           // cinza / preto / branco não definem a paleta
+      if (C < .03 || L < .12 || L > .97) continue; // ignora acromáticos
       cands.push({ n: e[0], C, h }); bins[Math.round(h) % 360] += e[0];
     }
     let best = null, bs = -1e9;
     for (const q of cands) {
       let pop = 0; for (let o = -7; o <= 7; o++) pop += bins[(Math.round(q.h) + o + 360) % 360];
-      pop /= total; if (pop < .01) continue;                 // matiz quase ausente na imagem
+      pop /= total; if (pop < .01) continue; // ignora raros
       const ch = q.C / .0027, score = pop * 100 * .7 + (ch - 48) * (ch > 48 ? .1 : .3);
       if (score > bs) { bs = score; best = q; }
     }
@@ -383,7 +393,7 @@ button:disabled { opacity: .4; cursor: default; }
   let tintId = 0;
   function tint(cover, hue) {
     const id = ++tintId;
-    applyPalette(hue != null ? { h: hue, c: .1 } : null);    // fallback imediato (hue do config ou cinza neutro)
+    applyPalette(hue != null ? { h: hue, c: .1 } : null); // cor inicial
     if (!cover) return;
     const im = new Image();
     im.onload = () => { if (id !== tintId) return; try { applyPalette(pickSource(im)); } catch (_) {} };
@@ -397,14 +407,14 @@ button:disabled { opacity: .4; cursor: default; }
     $('title').textContent = t.title || 'sem título';
     $('artist').textContent = t.artist || '';
     $('mtitle').textContent = t.title || 'sem título'; $('martist').textContent = t.artist || '';
-    $('thumb').style.backgroundImage = bg; $('cover').style.backgroundImage = bg;
+    $('thumb').style.backgroundImage = bg; $('cover').style.backgroundImage = bg; $('bgblur').style.backgroundImage = bg;
     $('cover').classList.toggle('empty', !t.cover);
     $('cover').dataset.initial = (t.title || '?')[0];
     document.title = `${t.title} • ${t.artist}`;
     tint(t.cover, t.hue);
   }
 
-  /* open & close animation */
+  /* abrir e fechar */
   const sheet = $('sheet'), mini = $('mini');
   function open()  { sheet.inert = false; sheet.classList.add('open'); mini.classList.add('hide'); sheet.querySelector('.close').focus(); }
   function close() { sheet.classList.remove('open'); sheet.inert = true; mini.classList.remove('hide'); mini.focus({ preventScroll: true }); }
@@ -427,7 +437,7 @@ button:disabled { opacity: .4; cursor: default; }
   addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) close(); });
 
   $('back').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = document.referrer || '/'; });
-  /* title math */
+  /* animação título */
   const smooth = (p, a, b) => { const x = Math.min(Math.max((p - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
   const onScroll = () => {
     const p = Math.min(scrollY / 140, 1);
@@ -447,9 +457,9 @@ button:disabled { opacity: .4; cursor: default; }
     cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
     cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round';
     const span = w - 14;
-    // waveform height
+    // comprimento onda
     const portrait = matchMedia('(orientation: portrait)').matches;
-    // landscape: waveform light (~~~~)
+    // altura onda
     const L = portrait ? Math.min(Math.max(span / 3.6, 70), 110) : Math.min(Math.max(span / 5.5, 46), 84);
     const k = Math.PI * 2 / L, amp = portrait ? Math.min(h * .28, L * .12) : Math.min(h * .3, L * .17);
     cx.beginPath();
@@ -463,6 +473,7 @@ button:disabled { opacity: .4; cursor: default; }
   })();
 
   document.querySelectorAll('[data-action=prev],[data-action=next]').forEach(b => b.disabled = T.length < 2);
+  applyPalette(null); // paleta padrão
   label(); load(0);
 })();
 </script>
