@@ -31,7 +31,7 @@ window.PLAYER_CONFIG = {
       hq:     true
     }
     /* ,{
-      src: "music/outra.mp3", title: "outra faixa", artist: "artista",
+      src: "music/other.mp3", title: "outra faixa", artist: "artista",
       album: "álbum", year: "2026", genre: "gênero", cover: "covers/outra.jpg"
     } */
   ]
