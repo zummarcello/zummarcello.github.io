@@ -20,13 +20,13 @@ window.PLAYER_CONFIG = {
      hq     → show HQ draw icon */
   tracks: [
     {
-      src:    "demons.mp3",
-      title:  "Demons",
-      artist: "Jacob Lee",
+      src:    "MP3PSYCHOSIS.mp3",
+      title:  "MP3PSYCHOSIS",
+      artist: "Jxxl3s, taconiel",
       album:  "",
       year:   "",
       genre:  "",
-      cover:  "1796481397814.jpg",
+      cover:  "1797772005349.jpg",
       hue:    265,
       hq:     true
     }
